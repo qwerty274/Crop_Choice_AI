@@ -30,8 +30,10 @@ The platform is deployed and publicly accessible on Vercel:
 
 ### 1. 🤖 Precision Machine Learning Engine
 - Multi-crop probability scoring across 22 distinct crop categories.
+- **Target Label Encoding:** Categorical crop target labels encoded using `LabelEncoder` and decoded during inference.
+- **Agronomic Feature Engineering:** Derives 6 interaction and ratio features (`NPK_total`, `N_P_ratio`, `N_K_ratio`, `P_K_ratio`, `temp_humidity`, `rainfall_humidity`) for a 13-feature model.
+- **Data Leakage Prevention:** Uses Scikit-Learn `Pipeline` during cross-validation so scaling parameters are computed strictly on training folds.
 - Benchmarks 6 state-of-the-art classification algorithms using 5-fold cross-validation.
-- Automatically selects and serializes the highest performing model (**Random Forest Classifier** with **100.00% accuracy** and **99.91% CV mean**).
 
 ### 2. 🩺 Soil Health & Nutrient Advisory System
 - **NPK Imbalance Diagnostics:** Detects soil Nitrogen, Phosphorus, and Potassium deficiencies or toxicity.

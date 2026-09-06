@@ -2,12 +2,15 @@
 Crop Predictor & Soil Health Intelligence Engine
 Provides inference, top-k recommendations with probability distributions,
 soil nutrient imbalance analyzer, and customized agronomic advice.
+Incorporate Feature Engineering and Target Label Encoder decoding.
 """
 
 import os
 import joblib
 import numpy as np
 import pandas as pd
+
+from feature_engineering import add_engineered_features, RAW_FEATURE_NAMES, ALL_FEATURE_NAMES
 
 MODEL_PATH = os.path.join('models', 'crop_intelligence_model.pkl')
 
@@ -23,6 +26,7 @@ class CropPredictor:
             self.model = artifact['model']
             self.rf_model = artifact['rf_model']
             self.scaler = artifact['scaler']
+            self.label_encoder = artifact.get('label_encoder')
             self.best_model_name = artifact['best_model_name']
             self.feature_names = artifact['feature_names']
             self.benchmark_results = artifact['benchmark_results']
@@ -35,31 +39,41 @@ class CropPredictor:
             
     def predict(self, input_features, top_k=3):
         """
-        input_features: dict containing 'N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall'
+        input_features: dict containing 7 raw inputs 'N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall'
         """
         if not self.loaded:
             self._load_model()
             if not self.loaded:
                 raise FileNotFoundError(f"Model file not found at {self.model_path}. Please train the model first.")
                 
-        # Format input array
-        df_input = pd.DataFrame([input_features])[self.feature_names]
+        # 1. Feature Engineering (Generates 13 features: 7 raw + 6 derived)
+        df_engineered = add_engineered_features(input_features)[self.feature_names]
         
-        # Determine probability using random forest or active best model
+        # 2. Prediction & Class Probabilities
         if hasattr(self.rf_model, 'predict_proba'):
-            probabilities = self.rf_model.predict_proba(df_input)[0]
-            classes = self.rf_model.classes_
+            probabilities = self.rf_model.predict_proba(df_engineered)[0]
+            raw_classes = self.rf_model.classes_
         else:
-            # Fallback
-            scaled = self.scaler.transform(df_input)
-            probabilities = self.model.predict_proba(scaled)[0]
-            classes = self.model.classes_
+            # Fallback for models requiring feature scaling (e.g. SVM, KNN)
+            scaled_features = self.scaler.transform(df_engineered)
+            probabilities = self.model.predict_proba(scaled_features)[0]
+            raw_classes = self.model.classes_
             
         top_indices = np.argsort(probabilities)[::-1][:top_k]
         
         recommendations = []
         for idx in top_indices:
-            crop_name = classes[idx]
+            class_id = raw_classes[idx]
+            
+            # Decode numeric label back to original crop name using LabelEncoder if present
+            if self.label_encoder is not None and hasattr(self.label_encoder, 'inverse_transform'):
+                if isinstance(class_id, (int, np.integer)):
+                    crop_name = self.label_encoder.inverse_transform([class_id])[0]
+                else:
+                    crop_name = str(class_id)
+            else:
+                crop_name = self.crop_classes[class_id] if isinstance(class_id, (int, np.integer)) else str(class_id)
+                
             prob_percent = round(probabilities[idx] * 100, 2)
             
             # Fetch crop statistics & suitability details
@@ -73,7 +87,7 @@ class CropPredictor:
             
         primary_crop = recommendations[0]['crop']
         
-        # Soil & Agronomic Health Diagnosis
+        # 3. Soil & Agronomic Health Diagnosis (uses original 7 raw input measurements)
         soil_analysis = self._analyze_soil_health(input_features, primary_crop)
         
         return {
