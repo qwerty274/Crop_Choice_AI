@@ -323,6 +323,23 @@ async function runSimulation() {
             if (rainDispEl) rainDispEl.textContent = data.simulation_params.simulated_rainfall + ' mm';
             const confEl = document.getElementById('sim-confidence');
             if (confEl) confEl.textContent = data.top_recommendations[0].confidence + '% Match';
+            const baselineEl = document.getElementById('sim-baseline-crop');
+            if (baselineEl) baselineEl.textContent = data.simulation_params.baseline_crop;
+            const statusEl = document.getElementById('sim-change-status');
+            if (statusEl) {
+                const changed = data.simulation_params.crop_changed;
+                statusEl.textContent = changed ? 'Crop Changed' : 'Crop Stable';
+            }
+            const topList = document.getElementById('sim-top-recommendations');
+            if (topList) {
+                topList.innerHTML = data.top_recommendations.map((item, index) => `
+                    <div class="top-k-item">
+                        <div class="top-k-crop"><span class="top-k-rank">#${index + 1}</span><strong>${item.crop}</strong></div>
+                        <div class="top-k-bar-track"><div class="top-k-bar" style="width:${item.confidence}%"></div></div>
+                        <strong>${item.confidence}%</strong>
+                    </div>
+                `).join('');
+            }
         }
     } catch (e) {
         console.error('Simulation error:', e);

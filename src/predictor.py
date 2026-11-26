@@ -49,14 +49,14 @@ class CropPredictor:
         # 1. Feature Engineering (Generates 13 features: 7 raw + 6 derived)
         df_engineered = add_engineered_features(input_features)[self.feature_names]
         
-        # 2. Prediction & Class Probabilities
-        if hasattr(self.rf_model, 'predict_proba'):
-            probabilities = self.rf_model.predict_proba(df_engineered)[0]
-            raw_classes = self.rf_model.classes_
-        else:
-            # Fallback for models requiring feature scaling (e.g. SVM, KNN)
+        # 2. Prediction & Class Probabilities using the same model and scaling
+        # that were used during benchmarking.
+        if self.best_model_name in ('Support Vector Machine', 'K-Nearest Neighbors'):
             scaled_features = self.scaler.transform(df_engineered)
             probabilities = self.model.predict_proba(scaled_features)[0]
+            raw_classes = self.model.classes_
+        else:
+            probabilities = self.model.predict_proba(df_engineered)[0]
             raw_classes = self.model.classes_
             
         top_indices = np.argsort(probabilities)[::-1][:top_k]
@@ -166,6 +166,10 @@ class CropPredictor:
         """
         Simulates crop recommendation sensitivity under climate changes (+/- temp, +/- rainfall %)
         """
+        temp_shift = float(max(-5.0, min(5.0, temp_shift)))
+        rainfall_shift_pct = float(max(-50.0, min(50.0, rainfall_shift_pct)))
+
+        baseline = self.predict(input_features, top_k=3)
         simulated = dict(input_features)
         simulated['temperature'] = round(simulated['temperature'] + temp_shift, 2)
         simulated['rainfall'] = round(simulated['rainfall'] * (1 + rainfall_shift_pct / 100.0), 2)
@@ -175,6 +179,9 @@ class CropPredictor:
             'temp_shift': temp_shift,
             'rainfall_shift_pct': rainfall_shift_pct,
             'simulated_temperature': simulated['temperature'],
-            'simulated_rainfall': simulated['rainfall']
+            'simulated_rainfall': simulated['rainfall'],
+            'baseline_crop': baseline['primary_recommendation'],
+            'baseline_confidence': baseline['top_recommendations'][0]['confidence'],
+            'crop_changed': baseline['primary_recommendation'] != result['primary_recommendation']
         }
         return result

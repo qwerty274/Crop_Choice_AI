@@ -91,7 +91,7 @@ def train_and_evaluate():
         prec = precision_score(y_test, preds, average='macro', zero_division=0)
         rec = recall_score(y_test, preds, average='macro', zero_division=0)
         f1 = f1_score(y_test, preds, average='macro', zero_division=0)
-        cv_mean = cv_scores.mean()
+        cv_mean = cv_scores.mean() #Used for distance-sensitive algorithms like Support Vector Machines (SVM) and K-Nearest Neighbors (KNN).
         
         benchmark_results.append({
             'model_name': name,

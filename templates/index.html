@@ -222,19 +222,63 @@
 
             <!-- TAB 3: CLIMATE SIMULATOR -->
             <div id="tab-simulator" class="tab-content">
-                <div class="glass-card" style="text-align: center; padding: 4rem 2rem;">
-                    <div style="font-size: 3.5rem; margin-bottom: 1rem;">🔒</div>
-                    <div class="hero-badge" style="background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: var(--amber-primary);">
-                        <span>⏳ Coming Soon — Scheduled for 2nd Evaluation Phase</span>
+                <div class="dashboard-grid">
+                    <div class="glass-card">
+                        <div class="card-title">
+                            <span><span class="icon">🌦️</span> Climate Stress Controls</span>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                            Adjust temperature and rainfall to compare crop suitability against the current soil and climate inputs.
+                        </p>
+
+                        <div class="param-group">
+                            <div class="param-header">
+                                <label class="param-label" for="sim-temp-slider">Temperature Shift</label>
+                                <span class="param-badge" id="sim-temp-val">0°C</span>
+                            </div>
+                            <input type="range" id="sim-temp-slider" class="range-slider" min="-5" max="5" value="0" step="0.5">
+                        </div>
+
+                        <div class="param-group">
+                            <div class="param-header">
+                                <label class="param-label" for="sim-rain-slider">Rainfall Shift</label>
+                                <span class="param-badge" id="sim-rain-val">0%</span>
+                            </div>
+                            <input type="range" id="sim-rain-slider" class="range-slider" min="-50" max="50" value="0" step="5">
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:1.25rem;">
+                            <div class="soil-health-card" style="margin:0;">
+                                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Simulated Temperature</div>
+                                <strong id="sim-temp-display" style="color:var(--cyan-primary);font-size:1.25rem;">24 °C</strong>
+                            </div>
+                            <div class="soil-health-card" style="margin:0;">
+                                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Simulated Rainfall</div>
+                                <strong id="sim-rain-display" style="color:var(--cyan-primary);font-size:1.25rem;">240 mm</strong>
+                            </div>
+                        </div>
                     </div>
-                    <h2 class="hero-title" style="font-size: 2rem; margin-top: 1rem;">Climate Sensitivity & Stress Simulator</h2>
-                    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 1.5rem auto; font-size: 1.05rem;">
-                        This module is reserved for the <strong>2nd Evaluation Phase</strong>. It will feature real-time global warming scenario modeling (+1°C to +5°C temperature shifts and ±50% seasonal rainfall fluctuations).
-                    </p>
-                    <div style="display: inline-flex; gap: 1rem; justify-content: center;">
-                        <span class="preset-chip" style="cursor: default; opacity: 0.7;">🌡️ Temperature Delta Sensitivity</span>
-                        <span class="preset-chip" style="cursor: default; opacity: 0.7;">🌧️ Precipitation Shift Modeling</span>
-                        <span class="preset-chip" style="cursor: default; opacity: 0.7;">⚡ Crop Resilience Analytics</span>
+
+                    <div>
+                        <div class="recommendation-hero-box">
+                            <div style="font-size:0.85rem;text-transform:uppercase;color:var(--text-muted);font-weight:700;">
+                                Scenario Recommendation
+                            </div>
+                            <div id="sim-primary-crop" class="crop-badge-large">Rice</div>
+                            <div>
+                                <span id="sim-confidence" class="confidence-pill">99% Match</span>
+                                <span id="sim-change-status" class="confidence-pill" style="margin-left:0.5rem;">Stable</span>
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <div class="card-title">
+                                <span><span class="icon">📈</span> Crop Sensitivity Analysis</span>
+                            </div>
+                            <div id="sim-top-recommendations" class="top-k-list"></div>
+                            <div style="margin-top:1rem;color:var(--text-secondary);font-size:0.9rem;">
+                                Baseline crop: <strong id="sim-baseline-crop" style="color:var(--text-primary);">Rice</strong>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
